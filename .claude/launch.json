@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "JulegaveRegn",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "src/JulegaveRegn", "--launch-profile", "JulegaveRegn", "--no-launch-browser"],
+      "port": 5094
+    }
+  ]
+}

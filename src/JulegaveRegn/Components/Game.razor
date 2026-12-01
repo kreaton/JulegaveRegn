@@ -1,0 +1,213 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<div class="app">
+    <header class="bar">
+        <h1><span aria-hidden="true">🎁</span> JulegaveRegn</h1>
+        @if (_screen == Screen.Playing)
+        {
+            <span class="chip">@_level.Name</span>
+        }
+        <div class="tools">
+            <button type="button" class="btn round" aria-label="@(_muted ? "Slå lyden til" : "Slå lyden fra")" title="Lyd" @onclick="ToggleSoundAsync">@(_muted ? "🔇" : "🔔")</button>
+            <button type="button" class="btn round" aria-label="Sådan spiller du" @onclick="() => _showHelp = true">?</button>
+            <a class="kg-home" href="../" aria-label="Alle spil" title="Alle spil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h4.5v-6h4v6h4.5V9.5" /></svg><span class="kg-text">Alle spil</span></a>
+        </div>
+    </header>
+
+    <main class="stage-wrap">
+        <div class="stage">
+            <canvas @ref="_canvas" role="img" aria-label="Julemandens kane flyver over byens hustage"></canvas>
+
+            @if (_screen == Screen.Start)
+            {
+                <div class="overlay">
+                    <div class="panel">
+                        <h2>JulegaveRegn</h2>
+                        <p class="story">
+                            Julemanden har travlt i nat! Du er nissen i kanen. <strong>Tryk på gaven</strong> i kanen,
+                            så svæver den ned i faldskærm. Ram et <strong>tagvindue med lys i</strong>.
+                            Få <strong>10 gaver</strong> ind, før solen står op!
+                        </p>
+                        <div class="levels">
+                            @foreach (var level in Level.All)
+                            {
+                                <button type="button" class="level @(level == _level ? "picked" : "")" @onclick="() => StartAsync(level)">
+                                    <span class="lv-name">@Stars(level.Number) @level.Name</span>
+                                    <span class="lv-desc">@level.Description</span>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+            else if (_screen == Screen.Over)
+            {
+                <div class="overlay">
+                    <div class="panel result" aria-live="polite">
+                        @if (_game.Phase == GamePhase.Won)
+                        {
+                            <h2>Hurra! 🎉</h2>
+                            <p class="stars" aria-label="@_game.Stars af 3 stjerner">
+                                @for (int i = 1; i <= 3; i++)
+                                {
+                                    <span class="@(i <= _game.Stars ? "on" : "off")" style="animation-delay:@(i * 0.25)s">★</span>
+                                }
+                            </p>
+                            <p>Alle 10 gaver kom ind gennem vinduerne, før solen stod op. Julemanden er stolt af dig!</p>
+                        }
+                        else
+                        {
+                            <h2>Solen står op! ☀️</h2>
+                            <p>Du fik <strong>@_game.Delivered</strong> af 10 gaver ind. Julemanden må skynde sig hjem – prøv igen, du kan godt!</p>
+                        }
+                        <div class="actions">
+                            <button type="button" class="btn big" @onclick="() => StartAsync(_level)">Spil igen</button>
+                            <button type="button" class="btn big ghost" @onclick="BackToStartAsync">Vælg niveau</button>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (_showHelp)
+            {
+                <div class="overlay" @onclick="() => _showHelp = false">
+                    <div class="panel help" @onclick:stopPropagation="true">
+                        <h2>Sådan spiller du</h2>
+                        <ul>
+                            <li>🛷 Kanen flyver frem og tilbage over byen.</li>
+                            <li>🎁 Tryk på gaven i kanen (eller tryk på mellemrumstasten) – så falder den ned i faldskærm.</li>
+                            <li>🪟 Gaven skal ind gennem et <strong>tagvindue med lys i</strong>. Rammer den taget eller sneen, tæller den ikke.</li>
+                            <li>💨 Gaven flyver lidt med kanen, før faldskærmen bremser den. Slip den lidt før vinduet!</li>
+                            <li>☀️ Få 10 gaver ind, før uret når kl. 07 og solen står op.</li>
+                        </ul>
+                        <button type="button" class="btn big" @onclick="() => _showHelp = false">Forstået!</button>
+                    </div>
+                </div>
+            }
+        </div>
+    </main>
+
+    <footer class="ver">Lavet med kærlighed 💛 (c) 2026 Per Hejndorf, Kreaton – @BuildInfo.Display</footer>
+</div>
+
+@code {
+    private enum Screen { Start, Playing, Over }
+
+    private static readonly Level DemoLevel = Level.All[0] with { Seconds = 1_000_000 };
+
+    private ElementReference _canvas;
+    private DotNetObjectReference<Game>? _ref;
+    private JulegaveRegnGame _game = new(DemoLevel);
+    private Level _level = Level.All[0];
+    private Screen _screen = Screen.Start;
+    private bool _demo = true;
+    private bool _showHelp;
+    private bool _muted;
+    private bool _endShown;
+    private double _demoTimer = 1.5;
+    private readonly Random _random = new();
+
+    private static string Stars(int n) => new('★', n);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        _muted = await JS.InvokeAsync<string?>("localStorage.getItem", "julegaveregn.muted") == "1";
+        if (int.TryParse(await JS.InvokeAsync<string?>("localStorage.getItem", "julegaveregn.level"), out int n))
+            _level = Level.All.FirstOrDefault(l => l.Number == n) ?? _level;
+        await JS.InvokeVoidAsync("gameSounds.setMuted", _muted);
+
+        _ref = DotNetObjectReference.Create(this);
+        await JS.InvokeVoidAsync("julegaveRegn.init", _canvas, _ref);
+        await SendTownAsync();
+        StateHasChanged();
+    }
+
+    private Task SendTownAsync() => JS.InvokeVoidAsync("julegaveRegn.setTown", (object)Views.Town(_game)).AsTask();
+
+    /// <summary>Called by game.js on every animation frame: moves the world on and returns what to draw.</summary>
+    [JSInvokable]
+    public FrameView Frame(double dt)
+    {
+        if (_showHelp && !_demo) dt = 0; // the help pauses the night
+        _game.Tick(dt);
+
+        if (_demo)
+        {
+            // Behind the start screen the helper shows how it is done.
+            _demoTimer -= dt;
+            if (_demoTimer <= 0 && _game.CanDrop && _game.PredictLanding().Hit)
+            {
+                _game.TryDrop();
+                _demoTimer = 1.2 + _random.NextDouble() * 2;
+            }
+            if (_game.Phase != GamePhase.Playing && _game.Gifts.Count == 0)
+            {
+                _game = new JulegaveRegnGame(DemoLevel);
+                _ = SendTownAsync();
+            }
+        }
+        else if (_game.Phase != GamePhase.Playing && !_endShown)
+        {
+            _endShown = true;
+            _ = ShowResultLaterAsync();
+        }
+        return Views.Frame(_game, _demo);
+    }
+
+    [JSInvokable]
+    public bool Tap(double x, double y) => CanPlay && _game.TryDrop(x, y);
+
+    [JSInvokable]
+    public bool TapKey() => CanPlay && _game.TryDrop();
+
+    private bool CanPlay => !_demo && _screen == Screen.Playing && !_showHelp;
+
+    private async Task StartAsync(Level level)
+    {
+        _level = level;
+        _game = new JulegaveRegnGame(level);
+        _demo = false;
+        _endShown = false;
+        _screen = Screen.Playing;
+        await SendTownAsync();
+        await JS.InvokeVoidAsync("gameSounds.unlock");
+        await JS.InvokeVoidAsync("gameSounds.jingle");
+        await JS.InvokeVoidAsync("gameSounds.musicStart");
+        await JS.InvokeVoidAsync("localStorage.setItem", "julegaveregn.level", level.Number.ToString());
+    }
+
+    private async Task BackToStartAsync()
+    {
+        _game = new JulegaveRegnGame(DemoLevel);
+        _demo = true;
+        _screen = Screen.Start;
+        await JS.InvokeVoidAsync("gameSounds.musicStop", 0.8);
+        await SendTownAsync();
+    }
+
+    private async Task ShowResultLaterAsync()
+    {
+        // Let the fireworks (or the sunrise) play for a moment first.
+        await Task.Delay(_game.Phase == GamePhase.Won ? 2600 : 1600);
+        if (_demo) return;
+        _screen = Screen.Over;
+        StateHasChanged();
+    }
+
+    private async Task ToggleSoundAsync()
+    {
+        _muted = !_muted;
+        await JS.InvokeVoidAsync("gameSounds.setMuted", _muted);
+        if (!_muted) await JS.InvokeVoidAsync("gameSounds.jingle");
+        await JS.InvokeVoidAsync("localStorage.setItem", "julegaveregn.muted", _muted ? "1" : "0");
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        _ref?.Dispose();
+        return ValueTask.CompletedTask;
+    }
+}

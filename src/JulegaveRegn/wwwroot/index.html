@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="da">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>JulegaveRegn</title>
+    <meta name="description" content="Julespil for børn: Tryk på gaven i julemandens kane, så svæver den ned i faldskærm. Ram tagvinduerne med lys i – 10 gaver før solen står op!" />
+    <!-- Served from the julegaveregn/ folder of the KidsGames site; this relative base works there and locally. -->
+    <base href="julegaveregn" />
+
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" sizes="167x167" href="icons/apple-touch-icon-167.png" />
+    <link rel="apple-touch-icon" sizes="152x152" href="icons/apple-touch-icon-152.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0b1030" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="JulegaveRegn" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+    <link rel="preload" id="webassembly" />
+    <link rel="stylesheet" href="css/app.css" />
+    <script type="importmap"></script>
+</head>
+
+<body>
+    <div id="app">
+        <div class="loading"><span class="spinner" aria-hidden="true">🎁</span> Indlæser JulegaveRegn…</div>
+    </div>
+
+    <!-- "Alle spil" button (in the top bar), back to the KidsGames front page (../). Needed when the
+         front page is pinned as an app or the browser is in full screen, where there is no back button.
+         On narrow screens only the house icon shows. -->
+    <style>
+        .kg-home {
+            display: inline-flex; align-items: center; justify-content: center; gap: .4rem; flex: none;
+            min-width: 2.9rem; height: 2.9rem; padding: 0 1rem; box-sizing: border-box; border-radius: 999px;
+            background: #fff; color: #2b2340; text-decoration: none; white-space: nowrap;
+            font: 700 1.1rem/1 "Fredoka", system-ui, sans-serif;
+            box-shadow: 0 .25rem 0 rgba(43, 35, 64, .18), 0 .5rem 1rem -.5rem rgba(43, 35, 64, .35);
+            -webkit-tap-highlight-color: transparent;
+        }
+        .kg-home:active { transform: translateY(.2rem); box-shadow: 0 .05rem 0 rgba(43, 35, 64, .18); }
+        .kg-home:focus-visible { outline: 3px solid #4dabf7; outline-offset: 2px; }
+        .kg-home svg { width: 1.6rem; height: 1.6rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+        @media (max-width: 720px) {
+            .kg-home { padding: 0; width: 2.9rem; }
+            .kg-text { display: none; }
+        }
+    </style>
+
+    <div id="blazor-error-ui">
+        Ups, noget gik galt.
+        <a href="." class="reload">Genindlæs</a>
+        <span class="dismiss">✖</span>
+    </div>
+    <script src="js/sounds.js"></script>
+    <script src="js/game.js"></script>
+    <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+</body>
+
+</html>

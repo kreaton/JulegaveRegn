@@ -1,0 +1,207 @@
+/* ============================================================
+   JulegaveRegn (Christmas Gift Rain)
+   The game is drawn on one 16:9 canvas that fills as much of the
+   screen as it can; the panels are HTML laid over it.
+   ============================================================ */
+
+:root {
+    --night: #0b1030;
+    --red: #e63946;
+    --gold: #ffd166;
+    --ink: #2b2340;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; height: 100%; }
+
+body {
+    font-family: "Nunito", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    color: #fff;
+    background: var(--night) radial-gradient(ellipse at 50% 0%, #1f2a6b 0%, #0b1030 70%) fixed;
+    -webkit-tap-highlight-color: transparent;
+    overflow: hidden;
+}
+
+/* ---------- Loading / errors ---------- */
+
+.loading {
+    min-height: 100vh;
+    display: flex;
+    gap: .6em;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 800;
+}
+.spinner { display: inline-block; animation: bob 1s ease-in-out infinite alternate; }
+@keyframes bob { from { transform: translateY(-6px) rotate(-8deg); } to { transform: translateY(6px) rotate(8deg); } }
+
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    padding: .7rem 1.2rem;
+    background: #ffe9a8;
+    color: #3a2d00;
+    z-index: 1000;
+}
+#blazor-error-ui .dismiss { cursor: pointer; position: absolute; right: .75rem; top: .5rem; }
+
+/* ---------- Page frame ---------- */
+
+.app {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+
+.bar {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    padding: .5rem clamp(.6rem, 2vw, 1.4rem);
+}
+.bar h1 {
+    margin: 0;
+    font: 700 clamp(1.3rem, 3vw, 1.9rem)/1 "Fredoka", "Nunito", system-ui, sans-serif;
+    letter-spacing: .02em;
+    white-space: nowrap;
+}
+.chip {
+    padding: .25rem .8rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .15);
+    font-weight: 800;
+}
+.tools { margin-left: auto; display: flex; gap: .5rem; align-items: center; }
+
+.btn {
+    font: 700 1.1rem/1 "Fredoka", "Nunito", system-ui, sans-serif;
+    border: 0;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: 0 .25rem 0 rgba(0, 0, 0, .25);
+}
+.btn:active { transform: translateY(.2rem); box-shadow: 0 .05rem 0 rgba(0, 0, 0, .25); }
+.btn:focus-visible, .level:focus-visible { outline: 3px solid #4dabf7; outline-offset: 2px; }
+.btn.round { width: 2.9rem; height: 2.9rem; font-size: 1.3rem; }
+.btn.big { padding: .9rem 1.8rem; font-size: 1.35rem; background: var(--red); color: #fff; box-shadow: 0 .3rem 0 #9d0208; }
+.btn.big.ghost { background: #fff; color: var(--ink); box-shadow: 0 .3rem 0 rgba(0, 0, 0, .25); }
+
+/* ---------- Stage: as big as fits, always 16:9 ---------- */
+
+.stage-wrap {
+    flex: 1;
+    min-height: 0;
+    container-type: size;
+    display: grid;
+    place-items: center;
+    padding: 0 clamp(0rem, 1vw, 1rem);
+}
+.stage {
+    position: relative;
+    width: min(100cqw, 100cqh * 16 / 9);
+    aspect-ratio: 16 / 9;
+    border-radius: clamp(0px, 1.2vw, 18px);
+    overflow: hidden;
+    box-shadow: 0 1rem 3rem -1rem rgba(0, 0, 0, .7);
+    container-type: inline-size;
+}
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.ver {
+    text-align: center;
+    font-size: .72rem;
+    opacity: .45;
+    padding: .25rem 0 calc(.35rem + env(safe-area-inset-bottom));
+}
+
+/* ---------- Panels over the canvas ---------- */
+
+.overlay {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 3cqw;
+    background: rgba(8, 10, 35, .35);
+    animation: fade .4s ease-out;
+}
+@keyframes fade { from { opacity: 0; } }
+
+.panel {
+    width: min(92%, 46rem);
+    max-height: 100%;
+    overflow: auto;
+    padding: clamp(1rem, 3cqw, 2.2rem);
+    border-radius: 1.6rem;
+    background: rgba(255, 255, 255, .96);
+    color: var(--ink);
+    text-align: center;
+    box-shadow: 0 1.2rem 3rem -1rem rgba(0, 0, 0, .6);
+    animation: pop .5s cubic-bezier(.3, 1.6, .5, 1);
+}
+@keyframes pop { from { transform: scale(.7); opacity: 0; } }
+
+.panel h2 {
+    margin: 0 0 .4rem;
+    font: 700 clamp(1.8rem, 5cqw, 3rem)/1.1 "Fredoka", "Nunito", system-ui, sans-serif;
+    color: var(--red);
+}
+.panel p { font-size: clamp(1rem, 2.1cqw, 1.3rem); line-height: 1.45; margin: .4rem 0 1rem; }
+.story strong { color: #c1121f; }
+
+.levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; }
+.level {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    padding: 1rem .8rem;
+    border: 3px solid transparent;
+    border-radius: 1.1rem;
+    background: #eef2ff;
+    color: var(--ink);
+    cursor: pointer;
+    font: inherit;
+    box-shadow: 0 .3rem 0 #c5cdf0;
+    transition: transform .12s;
+}
+.level:hover { transform: translateY(-3px); }
+.level:active { transform: translateY(.2rem); box-shadow: 0 .05rem 0 #c5cdf0; }
+.level.picked { border-color: var(--gold); background: #fff7dc; box-shadow: 0 .3rem 0 #f0d78a; }
+.lv-name { font: 700 1.45rem/1 "Fredoka", "Nunito", system-ui, sans-serif; }
+.lv-name { color: #c1121f; }
+.lv-desc { font-size: .95rem; line-height: 1.3; }
+
+.actions { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; }
+
+.stars { font-size: clamp(2.6rem, 7cqw, 4rem); margin: 0 !important; letter-spacing: .2em; }
+.stars span { display: inline-block; animation: starPop .6s cubic-bezier(.3, 1.8, .5, 1) backwards; }
+.stars .on { color: #ffb703; text-shadow: 0 .15rem 0 #c77d00; }
+.stars .off { color: #d9dbe6; }
+@keyframes starPop { from { transform: scale(0) rotate(-90deg); } }
+
+.help ul { text-align: left; padding-left: 0; list-style: none; font-size: clamp(1rem, 2cqw, 1.2rem); line-height: 1.45; }
+.help li { margin: .5rem 0; }
+
+@media (max-width: 720px), (max-height: 520px) {
+    .levels { grid-template-columns: 1fr; gap: .5rem; }
+    .level { padding: .6rem; }
+    .lv-desc { font-size: .85rem; }
+    .panel p { margin: .2rem 0 .6rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .panel, .overlay, .stars span, .spinner { animation: none; }
+}

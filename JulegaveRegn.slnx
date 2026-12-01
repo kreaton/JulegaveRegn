@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/JulegaveRegn/JulegaveRegn.csproj" />
+  <Project Path="tests/JulegaveRegn.EngineTests/JulegaveRegn.EngineTests.csproj" />
+</Solution>
