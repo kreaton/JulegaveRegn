@@ -4,6 +4,8 @@ namespace JulegaveRegn.Engine;
 public sealed class RoofWindow
 {
     public required int Id { get; init; }
+    /// <summary>Points for a gift through this window (set once the whole town is built).</summary>
+    public int Points { get; set; }
     public required double X0 { get; init; }
     public required double X1 { get; init; }
     public bool Lit { get; set; } = true;
@@ -80,5 +82,5 @@ public sealed class Gift
 
 public enum EventKind { Drop, Delivered, Bonk, Plop, Hurry, Won, Lost }
 
-/// <summary>Something that happened during a tick, for sounds and sparkles.</summary>
-public sealed record GameEvent(EventKind Kind, double X, double Y);
+/// <summary>Something that happened during a tick, for sounds and sparkles. Points: what it did to the score.</summary>
+public sealed record GameEvent(EventKind Kind, double X, double Y, int Points = 0);

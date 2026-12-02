@@ -10,7 +10,7 @@
 
 ![JulegaveRegn: Santa's sleigh over a snowy town, with a gift floating down on a parachute](images/banner.png)
 
-**A Christmas game for kids: drop gifts from Santa's sleigh so they float down on parachutes through the lit roof windows — ten of them before dawn.**
+**A Christmas game for kids: drop gifts from Santa's sleigh so they float down on parachutes through the lit roof windows — before dawn.**
 
 ▶️ **Play it:** <https://kreaton.github.io/KidsGames/julegaveregn/>
 
@@ -20,18 +20,22 @@ It is a Blazor WebAssembly app (.NET 10) that runs entirely in the browser, with
 
 You are Santa's helper (*nissen*) in the sleigh, which the reindeer pull back and forth across the night sky above a row of houses.
 
-* **Tap the gift in the sleigh** (or press the space bar). It drops, a striped parachute opens and it floats down.
-* It counts only if it goes in through a **roof window with the light on**. On a roof or a chimney it bounces off (*Bonk!*); between the houses it lands in the snow.
+* **Tap the gift in the sleigh**, or the big wiggling 🎁 button in the bottom right corner (easier on a phone or iPad), or press the space bar. The gift drops, a striped parachute opens and it floats down.
+* It counts only if it goes in through a **roof window with the light on**. On a roof or a chimney it bounces off (*Bonk!*); between the houses it lands in the snow. A window never goes dark while a gift is on its way to it.
 * A gift keeps some of the sleigh's speed until the parachute slows it, so let go a little before the window.
-* **Ten gifts before dawn.** The clock runs from 01:00 to 07:00 while the moon sinks, the stars fade and the sky turns pink; in the last ten seconds it ticks. A win gives fireworks and one to three stars, by how much of the night was left.
+* **All the gifts before dawn.** The clock runs from 01:00 to 07:00 while the moon sinks, the stars fade and the sky turns pink; in the last ten seconds it ticks. A win gives fireworks and one to three stars, by how much of the night was left.
 
-| Level | Sleigh | Windows | Time | Help |
-|---|---|---|---|---|
-| Let (easy) | slow | wide, all lit | 150 s | a dotted line shows where the gift will land, green when it would go in |
-| Mellem (medium) | faster | narrower; 5 lit, the lights move round | 120 s | — |
-| Svær (hard) | fast | narrow; 4 lit, the lights change often | 100 s | — |
+| Level | Sleigh speed (1–10) | Windows | Gifts | Time | Lights change | Aiming line | Gift button |
+|---|---|---|---|---|---|---|---|
+| Lille (for the youngest) | 1 | large | 5 | 3 min | never | yes | yes |
+| Let (easy) | 3 | large | 8 | 2½ min | never | yes | yes |
+| Mellem (medium) | 5 | medium | 10 | 2 min | slowly | — | yes |
+| Svær (hard) | 7 | small | 12 | 2 min | sometimes | — | yes |
+| Ekspert | 9 | small | 15 | 2 min | often | — | — |
 
-Everything is drawn with canvas paths and the sound effects are synthesized in the browser; the only asset file is the background music, which loops while you play. The 🔔 button switches all sound off, and the **?** button explains the game and pauses it. The chosen level and the sound setting are kept in the browser (localStorage). Behind the start screen, the helper drops gifts on his own to show how it is done.
+With **⚙️ Egne** (own settings) a grown-up picks every one of these: sleigh speed 1–10, 3–25 gifts, 1–5 minutes, window size, how often the lights change, and whether the aiming line and the gift button are shown. The settings are kept in the browser.
+
+Everything is drawn with canvas paths and the sound effects are synthesized in the browser; the only asset file is the background music, which loops while you play. The 🔊 button switches all sound off, and the **?** button explains the game and pauses it. The chosen level and the sound setting are kept in the browser (localStorage). Behind the start screen, the helper drops gifts on his own to show how it is done.
 
 ## Requirements
 

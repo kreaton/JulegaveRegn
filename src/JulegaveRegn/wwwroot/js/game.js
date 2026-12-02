@@ -12,7 +12,7 @@ window.julegaveRegn = (() => {
 
     let canvas, ctx, dotnet, houses = [], frame = null, last = 0;
     let hover = false, tapRipples = [], particles = [], floaters = [], smoke = [];
-    let shake = 0, hurryPulse = 0, celebrate = 0, smokeTimer = 0;
+    let shake = 0, hurryPulse = 0, celebrate = 0, smokeTimer = 0, scorePulse = 0, scoreDown = false;
     const stats = { invoke: 0, draw: 0 }; // average milliseconds per frame, for checking speed
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -96,6 +96,9 @@ window.julegaveRegn = (() => {
         }
         const t1 = performance.now();
         if (frame) {
+            // The fixed gift button (when shown) wiggles while a gift is ready.
+            const button = document.querySelector(".drop-btn");
+            if (button) button.classList.toggle("ready", !!frame.ready);
             for (const ev of frame.events) onEvent(ev);
             update(dt);
             draw();
@@ -118,17 +121,23 @@ window.julegaveRegn = (() => {
                     const a = rand(0, Math.PI * 2), v = rand(80, 300);
                     particles.push({ kind: "star", x: ev.x, y: ev.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, life: rand(.7, 1.2), age: 0, r: rand(5, 11), c: Math.random() < .6 ? "#ffe066" : "#fff" });
                 }
-                floaters.push({ text: frame.delivered >= frame.needed ? "10!" : "+1", x: ev.x, y: ev.y - 30, age: 0 });
+                floaters.push({ text: `+${ev.points}`, x: ev.x, y: ev.y - 30, age: 0, big: ev.points >= 20 });
+                scorePulse = 1; scoreDown = false;
                 break;
             case 2:
                 s?.bonk();
                 shake = .25;
-                floaters.push({ text: "Bonk!", x: ev.x, y: ev.y - 30, age: 0, small: true });
+                floaters.push({ text: ev.points ? `Bonk! ${ev.points}` : "Bonk!", x: ev.x, y: ev.y - 30, age: 0, small: true, minus: ev.points < 0 });
+                if (ev.points < 0) { scorePulse = 1; scoreDown = true; }
                 for (let i = 0; i < 10; i++)
                     particles.push({ kind: "snow", x: ev.x, y: ev.y, vx: rand(-120, 120), vy: rand(-200, -60), life: rand(.5, .9), age: 0, r: rand(3, 7) });
                 break;
             case 3:
                 s?.plop();
+                if (ev.points < 0) {
+                    floaters.push({ text: `${ev.points}`, x: ev.x, y: ev.y - 40, age: 0, small: true, minus: true });
+                    scorePulse = 1; scoreDown = true;
+                }
                 for (let i = 0; i < 12; i++)
                     particles.push({ kind: "snow", x: ev.x + rand(-14, 14), y: ev.y - 4, vx: rand(-90, 90), vy: rand(-160, -40), life: rand(.5, .9), age: 0, r: rand(3, 7) });
                 break;
@@ -141,6 +150,7 @@ window.julegaveRegn = (() => {
     function update(dt) {
         shake = Math.max(0, shake - dt);
         hurryPulse = Math.max(0, hurryPulse - dt * 1.6);
+        scorePulse = Math.max(0, scorePulse - dt * 2.5);
         for (const f of flakes) {
             f.t += dt;
             f.y += f.s * 38 * dt;
@@ -647,16 +657,28 @@ window.julegaveRegn = (() => {
             ctx.moveTo(bx, y0 + (y1 - y0) * f); ctx.lineTo(bx, bottom);
         }
         ctx.stroke();
+        // The window's points, on a round badge in the middle: gold 20, white 10, pale blue 5.
+        if (w.points) {
+            const by = (Math.min(y0, y1) + bottom) / 2 + 1;
+            ctx.globalAlpha = w.lit ? 1 : .5;
+            ctx.fillStyle = w.points >= 20 ? "#ffd166" : w.points >= 10 ? "#ffffff" : "#cfe3ff";
+            ctx.strokeStyle = w.points >= 20 ? "#c77d00" : "#5a4a3a"; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(cx, by, 14.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#3a2410";
+            ctx.font = `700 ${w.points >= 10 ? 15 : 17}px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(String(w.points), cx, by + 1);
+            ctx.globalAlpha = 1;
+        }
         if (w.lit) {
             // A little Christmas tree inside
-            const tx = lowX + inward * 16;
+            const tx = lowX + inward * 11;
             ctx.fillStyle = "#2d6a4f";
             ctx.beginPath(); ctx.moveTo(tx - 7, bottom - 3); ctx.lineTo(tx, bottom - 18); ctx.lineTo(tx + 7, bottom - 3); ctx.fill();
             ctx.fillStyle = "#ffd166"; ctx.beginPath(); ctx.arc(tx, bottom - 19, 2, 0, Math.PI * 2); ctx.fill();
         } else {
             ctx.fillStyle = "rgba(255,255,255,.55)";
             ctx.font = `700 15px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-            ctx.fillText("z", lowX + inward * 14, bottom - 9 + Math.sin(frame.time * 2) * 2);
+            ctx.fillText("z", lowX + inward * 9, bottom - 9 + Math.sin(frame.time * 2) * 2);
         }
     }
 
@@ -717,11 +739,11 @@ window.julegaveRegn = (() => {
         for (const f of floaters) {
             const t = f.age / 1.1;
             ctx.globalAlpha = 1 - t * t;
-            ctx.font = `700 ${f.small ? 30 : 46}px ${FONT}`;
+            ctx.font = `700 ${f.small ? 30 : f.big ? 58 : 46}px ${FONT}`;
             ctx.lineWidth = 6; ctx.strokeStyle = "rgba(20,20,50,.6)";
             const y = f.y - t * 60;
             ctx.strokeText(f.text, f.x, y);
-            ctx.fillStyle = f.small ? "#fff" : "#ffe066";
+            ctx.fillStyle = f.minus ? "#ff8a8a" : f.small ? "#fff" : "#ffe066";
             ctx.fillText(f.text, f.x, y);
         }
         ctx.globalAlpha = 1;
@@ -743,14 +765,28 @@ window.julegaveRegn = (() => {
     // ---------- HUD: gifts delivered (left) and the night clock (right)
 
     function drawHud() {
-        // Gift counter
+        // Gift counter: one box per gift, smaller when there are many (up to 25)
+        const step = Math.min(44, 840 / frame.needed), size = Math.min(1, step / 44);
         ctx.fillStyle = "rgba(10,14,40,.55)";
-        roundRect(20, 18, 10 * 44 + 26, 66, 33); ctx.fill();
+        roundRect(20, 18, frame.needed * step + 26 + (44 - step) / 2, 66, 33); ctx.fill();
         for (let i = 0; i < frame.needed; i++) {
-            const x = 50 + i * 44, y = 54;
-            if (i < frame.delivered) drawGiftBox(x, y, .72, i);
-            else { ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2.5; roundRect(x - 13, y - 13, 26, 26, 4); ctx.stroke(); }
+            const x = 50 + i * step - (44 - step) / 4, y = 54;
+            if (i < frame.delivered) drawGiftBox(x, y, .72 * size, i);
+            else { const h = 13 * size; ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2.5; roundRect(x - h, y - h, 2 * h, 2 * h, 4 * size); ctx.stroke(); }
         }
+
+        // Score: a star and the points, which jump when they change (red when a miss took some off)
+        const sx = W - 610, sw = 172;
+        ctx.fillStyle = "rgba(10,14,40,.55)";
+        roundRect(sx, 18, sw, 66, 33); ctx.fill();
+        ctx.fillStyle = "#ffd166"; star(sx + 36, 51, 17);
+        ctx.save();
+        ctx.translate(sx + 62, 52);
+        ctx.scale(1 + scorePulse * .35, 1 + scorePulse * .35);
+        ctx.font = `700 32px ${FONT}`; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillStyle = scorePulse > 0 && scoreDown ? "#ff8a8a" : "#fff";
+        ctx.fillText(String(frame.score), 0, 0);
+        ctx.restore();
 
         // Night clock: from 1 o'clock to dawn at 7
         const minutes = 60 + frame.progress * 360;

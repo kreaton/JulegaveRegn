@@ -9,7 +9,11 @@
             <span class="chip">@_level.Name</span>
         }
         <div class="tools">
-            <button type="button" class="btn round" aria-label="@(_muted ? "Slå lyden til" : "Slå lyden fra")" title="Lyd" @onclick="ToggleSoundAsync">@(_muted ? "🔇" : "🔔")</button>
+            @if (_screen == Screen.Playing)
+            {
+                <button type="button" class="btn round" aria-label="Stop spillet og vælg niveau" title="Vælg niveau" @onclick="BackToStartAsync">☰</button>
+            }
+            <button type="button" class="btn round" aria-label="@(_muted ? "Slå lyden til" : "Slå lyden fra")" title="Lyd" @onclick="ToggleSoundAsync">@(_muted ? "🔇" : "🔊")</button>
             <button type="button" class="btn round" aria-label="Sådan spiller du" @onclick="() => _showHelp = true">?</button>
             <a class="kg-home" href="../" aria-label="Alle spil" title="Alle spil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h4.5v-6h4v6h4.5V9.5" /></svg><span class="kg-text">Alle spil</span></a>
         </div>
@@ -19,24 +23,97 @@
         <div class="stage">
             <canvas @ref="_canvas" role="img" aria-label="Julemandens kane flyver over byens hustage"></canvas>
 
+            @if (_screen == Screen.Playing && _game.Level.GiftButton)
+            {
+                @* A gift button that stays put: easier on a phone or iPad than hitting the moving sleigh. *@
+                <button type="button" class="drop-btn" aria-label="Slip en gave" title="Slip en gave"
+                        @onpointerdown="DropFromButton" @onclick="DropFromKeyboard"><span aria-hidden="true">🎁</span></button>
+            }
+
             @if (_screen == Screen.Start)
             {
                 <div class="overlay">
                     <div class="panel">
                         <h2>JulegaveRegn</h2>
                         <p class="story">
-                            Julemanden har travlt i nat! Du er nissen i kanen. <strong>Tryk på gaven</strong> i kanen,
-                            så svæver den ned i faldskærm. Ram et <strong>tagvindue med lys i</strong>.
-                            Få <strong>10 gaver</strong> ind, før solen står op!
+                            Julemanden har travlt i nat! Du er nissen i kanen. <strong>Tryk på gaven</strong>,
+                            så svæver den ned i faldskærm. Ram et <strong>tagvindue med lys i</strong>,
+                            før solen står op! De yderste vinduer giver flest point.
                         </p>
                         <div class="levels">
                             @foreach (var level in Level.All)
                             {
-                                <button type="button" class="level @(level == _level ? "picked" : "")" @onclick="() => StartAsync(level)">
-                                    <span class="lv-name">@Stars(level.Number) @level.Name</span>
+                                <button type="button" class="level @(level.Number == _level.Number ? "picked" : "")" @onclick="() => StartAsync(level)">
+                                    <span class="lv-name">@level.Name</span>
+                                    <span class="lv-stars" aria-hidden="true">@Stars(level.Number)</span>
                                     <span class="lv-desc">@level.Description</span>
+                                    <span class="lv-facts">@level.Gifts gaver · @Minutes(level.Seconds)</span>
                                 </button>
                             }
+                            <button type="button" class="level custom @(_level.Number == 0 ? "picked" : "")" @onclick="OpenSettings">
+                                <span class="lv-name">⚙️ Egne</span>
+                                <span class="lv-desc">Vælg selv fart, antal gaver, tid og lys</span>
+                                @if (_custom is { } c)
+                                {
+                                    <span class="lv-facts">@c.Gifts gaver · @Minutes(c.Seconds)</span>
+                                }
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+            else if (_screen == Screen.Settings)
+            {
+                <div class="overlay">
+                    <div class="panel settings">
+                        <h2>Egne indstillinger</h2>
+
+                        <label class="row">
+                            <span class="what">Kanens fart</span>
+                            <span class="slider"><span aria-hidden="true">🐢</span>
+                                <input type="range" min="@Level.MinSpeed" max="@Level.MaxSpeed" step="1" @bind="_sSpeed" @bind:event="oninput" aria-label="Kanens fart" />
+                                <span aria-hidden="true">🚀</span></span>
+                            <span class="val">@_sSpeed</span>
+                        </label>
+
+                        <label class="row">
+                            <span class="what">Gaver der skal ind</span>
+                            <span class="slider"><input type="range" min="@Level.MinGifts" max="@Level.MaxGifts" step="1" @bind="_sGifts" @bind:event="oninput" aria-label="Gaver der skal ind" /></span>
+                            <span class="val">@_sGifts</span>
+                        </label>
+
+                        <label class="row">
+                            <span class="what">Tid til solopgang</span>
+                            <span class="slider"><input type="range" min="@Level.MinSeconds" max="@Level.MaxSeconds" step="@Level.SecondsStep" @bind="_sSeconds" @bind:event="oninput" aria-label="Tid til solopgang" /></span>
+                            <span class="val">@Minutes(_sSeconds)</span>
+                        </label>
+
+                        <div class="row" role="radiogroup" aria-label="Vinduer">
+                            <span class="what">Vinduer</span>
+                            <span class="seg">
+                                @foreach (var (size, name) in WindowNames)
+                                {
+                                    <button type="button" role="radio" aria-checked="@(_sWindows == size)" class="@(_sWindows == size ? "on" : "")" @onclick="() => _sWindows = size">@name</button>
+                                }
+                            </span>
+                        </div>
+
+                        <div class="row" role="radiogroup" aria-label="Lyset skifter">
+                            <span class="what">Lyset skifter</span>
+                            <span class="seg">
+                                @foreach (var (lights, name) in LightNames)
+                                {
+                                    <button type="button" role="radio" aria-checked="@(_sLights == lights)" class="@(_sLights == lights ? "on" : "")" @onclick="() => _sLights = lights">@name</button>
+                                }
+                            </span>
+                        </div>
+
+                        <label class="row check"><input type="checkbox" @bind="_sGuide" /> <span>Vis hvor gaven lander (prik og stiplet linje)</span></label>
+                        <label class="row check"><input type="checkbox" @bind="_sButton" /> <span>Gaveknap nederst til højre (lettere på mobil og iPad)</span></label>
+
+                        <div class="actions">
+                            <button type="button" class="btn big" @onclick="StartCustomAsync">Start</button>
+                            <button type="button" class="btn big ghost" @onclick="() => _screen = Screen.Start">Tilbage</button>
                         </div>
                     </div>
                 </div>
@@ -54,13 +131,24 @@
                                     <span class="@(i <= _game.Stars ? "on" : "off")" style="animation-delay:@(i * 0.25)s">★</span>
                                 }
                             </p>
-                            <p>Alle 10 gaver kom ind gennem vinduerne, før solen stod op. Julemanden er stolt af dig!</p>
+                            <p>Alle @_game.GiftsNeeded gaver kom ind gennem vinduerne, før solen stod op. Julemanden er stolt af dig!</p>
                         }
                         else
                         {
                             <h2>Solen står op! ☀️</h2>
-                            <p>Du fik <strong>@_game.Delivered</strong> af 10 gaver ind. Julemanden må skynde sig hjem – prøv igen, du kan godt!</p>
+                            <p>Du fik <strong>@_game.Delivered</strong> af @_game.GiftsNeeded gaver ind. Julemanden må skynde sig hjem – prøv igen, du kan godt!</p>
                         }
+                        <p class="points">
+                            <span class="pts"><span aria-hidden="true">⭐</span> @_game.Score point</span>
+                            @if (_newBest)
+                            {
+                                <span class="best new">Ny rekord!</span>
+                            }
+                            else if (_best is { } best)
+                            {
+                                <span class="best">Rekord: @best</span>
+                            }
+                        </p>
                         <div class="actions">
                             <button type="button" class="btn big" @onclick="() => StartAsync(_level)">Spil igen</button>
                             <button type="button" class="btn big ghost" @onclick="BackToStartAsync">Vælg niveau</button>
@@ -76,10 +164,12 @@
                         <h2>Sådan spiller du</h2>
                         <ul>
                             <li>🛷 Kanen flyver frem og tilbage over byen.</li>
-                            <li>🎁 Tryk på gaven i kanen (eller tryk på mellemrumstasten) – så falder den ned i faldskærm.</li>
+                            <li>🎁 Tryk på gaven i kanen – eller på den store gaveknap nederst til højre, eller mellemrumstasten. Så falder gaven ned i faldskærm.</li>
                             <li>🪟 Gaven skal ind gennem et <strong>tagvindue med lys i</strong>. Rammer den taget eller sneen, tæller den ikke.</li>
                             <li>💨 Gaven flyver lidt med kanen, før faldskærmen bremser den. Slip den lidt før vinduet!</li>
-                            <li>☀️ Få 10 gaver ind, før uret når kl. 07 og solen står op.</li>
+                            <li>⭐ Point: de to yderste vinduer giver <strong>20</strong>, vinduerne på huset i midten <strong>5</strong> og de andre <strong>10</strong>. Tallet står på vinduet. En gave der rammer ved siden af, koster 5 point.</li>
+                            <li>☀️ Få alle gaverne ind, før uret når kl. 07 og solen står op.</li>
+                            <li>⚙️ Under <strong>Egne</strong> kan en voksen vælge kanens fart, antal gaver, tiden og hvor tit lyset skifter.</li>
                         </ul>
                         <button type="button" class="btn big" @onclick="() => _showHelp = false">Forstået!</button>
                     </div>
@@ -92,31 +182,53 @@
 </div>
 
 @code {
-    private enum Screen { Start, Playing, Over }
+    private enum Screen { Start, Settings, Playing, Over }
 
-    private static readonly Level DemoLevel = Level.All[0] with { Seconds = 1_000_000 };
+    private static readonly Level DemoLevel = Level.All[2] with { Seconds = 1_000_000, Gifts = 1_000, Lights = LightChange.Never };
+
+    private static readonly (WindowSize, string)[] WindowNames =
+        [(WindowSize.Large, "Store"), (WindowSize.Medium, "Mellem"), (WindowSize.Small, "Små")];
+    private static readonly (LightChange, string)[] LightNames =
+        [(LightChange.Never, "Aldrig"), (LightChange.Slow, "Langsomt"), (LightChange.Medium, "Mellem"), (LightChange.Fast, "Hurtigt")];
 
     private ElementReference _canvas;
     private DotNetObjectReference<Game>? _ref;
     private JulegaveRegnGame _game = new(DemoLevel);
     private Level _level = Level.All[0];
+    private Level? _custom;
     private Screen _screen = Screen.Start;
     private bool _demo = true;
     private bool _showHelp;
     private bool _muted;
     private bool _endShown;
+    private int? _best;
+    private bool _newBest;
     private double _demoTimer = 1.5;
     private readonly Random _random = new();
 
+    // The settings panel's values
+    private int _sSpeed, _sGifts, _sSeconds;
+    private WindowSize _sWindows;
+    private LightChange _sLights;
+    private bool _sGuide, _sButton;
+
     private static string Stars(int n) => new('★', n);
+
+    private static string Minutes(int seconds) =>
+        (seconds / 60, seconds % 60) switch
+        {
+            (var m, 0) => $"{m} min",
+            (var m, var s) => $"{m} min {s} s",
+        };
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
 
         _muted = await JS.InvokeAsync<string?>("localStorage.getItem", "julegaveregn.muted") == "1";
+        _custom = Level.Deserialize(await JS.InvokeAsync<string?>("localStorage.getItem", "julegaveregn.custom"));
         if (int.TryParse(await JS.InvokeAsync<string?>("localStorage.getItem", "julegaveregn.level"), out int n))
-            _level = Level.All.FirstOrDefault(l => l.Number == n) ?? _level;
+            _level = n == 0 && _custom is not null ? _custom : Level.All.FirstOrDefault(l => l.Number == n) ?? _level;
         await JS.InvokeVoidAsync("gameSounds.setMuted", _muted);
 
         _ref = DotNetObjectReference.Create(this);
@@ -131,7 +243,7 @@
     [JSInvokable]
     public FrameView Frame(double dt)
     {
-        if (_showHelp && !_demo) dt = 0; // the help pauses the night
+        if ((_showHelp || _screen == Screen.Settings) && !_demo) dt = 0; // the help pauses the night
         _game.Tick(dt);
 
         if (_demo)
@@ -142,11 +254,6 @@
             {
                 _game.TryDrop();
                 _demoTimer = 1.2 + _random.NextDouble() * 2;
-            }
-            if (_game.Phase != GamePhase.Playing && _game.Gifts.Count == 0)
-            {
-                _game = new JulegaveRegnGame(DemoLevel);
-                _ = SendTownAsync();
             }
         }
         else if (_game.Phase != GamePhase.Playing && !_endShown)
@@ -165,6 +272,18 @@
 
     private bool CanPlay => !_demo && _screen == Screen.Playing && !_showHelp;
 
+    private async Task DropFromButton()
+    {
+        if (CanPlay) _game.TryDrop();
+        await JS.InvokeVoidAsync("gameSounds.unlock");
+    }
+
+    // A click from the keyboard (Enter/Space on the focused button) has no pointer down before it.
+    private void DropFromKeyboard(MouseEventArgs e)
+    {
+        if (e.Detail == 0 && CanPlay) _game.TryDrop();
+    }
+
     private async Task StartAsync(Level level)
     {
         _level = level;
@@ -177,6 +296,25 @@
         await JS.InvokeVoidAsync("gameSounds.jingle");
         await JS.InvokeVoidAsync("gameSounds.musicStart");
         await JS.InvokeVoidAsync("localStorage.setItem", "julegaveregn.level", level.Number.ToString());
+    }
+
+    private void OpenSettings()
+    {
+        var from = _custom ?? (_level.Number == 0 ? _level : _level.AsCustom());
+        (_sSpeed, _sGifts, _sSeconds, _sWindows, _sLights, _sGuide, _sButton) =
+            (from.Speed, from.Gifts, from.Seconds, from.Windows, from.Lights, from.ShowGuide, from.GiftButton);
+        _screen = Screen.Settings;
+    }
+
+    private async Task StartCustomAsync()
+    {
+        _custom = (Level.All[1].AsCustom() with
+        {
+            Speed = _sSpeed, Gifts = _sGifts, Seconds = _sSeconds, Windows = _sWindows,
+            Lights = _sLights, ShowGuide = _sGuide, GiftButton = _sButton,
+        }).Clamped();
+        await JS.InvokeVoidAsync("localStorage.setItem", "julegaveregn.custom", _custom.Serialize());
+        await StartAsync(_custom);
     }
 
     private async Task BackToStartAsync()
@@ -193,6 +331,12 @@
         // Let the fireworks (or the sunrise) play for a moment first.
         await Task.Delay(_game.Phase == GamePhase.Won ? 2600 : 1600);
         if (_demo) return;
+
+        // Best score per level (own settings count as a level of their own).
+        var key = "julegaveregn.best." + (_level.Number == 0 ? "egne." + _level.Serialize() : _level.Number.ToString());
+        _best = int.TryParse(await JS.InvokeAsync<string?>("localStorage.getItem", key), out int b) ? b : null;
+        _newBest = _game.Score > 0 && (_best is null || _game.Score > _best);
+        if (_newBest) await JS.InvokeVoidAsync("localStorage.setItem", key, _game.Score.ToString());
         _screen = Screen.Over;
         StateHasChanged();
     }

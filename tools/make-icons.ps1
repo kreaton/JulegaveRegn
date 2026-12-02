@@ -1,5 +1,5 @@
-# Generates the app / home-screen icons for JulegaveRegn from art/icon.svg: a gift on a
-# parachute above a lit roof window, on the night sky. Microsoft Edge (headless) renders the SVG at 1024 px, and System.Drawing scales it
+# Generates the app / home-screen icons for JulegaveRegn from art/icon.svg: the 🎁 emoji on a
+# shaded Christmas-red background (the emoji is drawn by the Segoe UI Emoji font). Microsoft Edge (headless) renders the SVG at 1024 px, and System.Drawing scales it
 # to the other sizes. The picture sits inside the maskable safe zone, so the maskable icon is the same picture.
 # Run with Windows PowerShell:  powershell -File tools\make-icons.ps1
 param(

@@ -1,56 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <!-- JulegaveRegn: a gift floating down on a striped parachute towards a lit roof window, on the
-       night sky. Full-bleed square; the picture keeps inside the maskable safe zone (centre 80 %). -->
+  <!-- JulegaveRegn: the 🎁 emoji on a shaded Christmas-red background. Full-bleed square; the gift keeps
+       inside the maskable safe zone (centre 80 %). The emoji is drawn by the Segoe UI Emoji font when
+       tools/make-icons.ps1 renders this file in Edge on Windows. -->
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#070b26"/>
-      <stop offset=".6" stop-color="#16205a"/>
-      <stop offset="1" stop-color="#2d3c80"/>
-    </linearGradient>
-    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
-      <stop offset="0" stop-color="#ffd27a" stop-opacity=".85"/>
-      <stop offset="1" stop-color="#ffd27a" stop-opacity="0"/>
+    <radialGradient id="red" cx=".38" cy=".3" r=".85">
+      <stop offset="0" stop-color="#e8343f"/>
+      <stop offset=".55" stop-color="#b3121f"/>
+      <stop offset="1" stop-color="#6e0a14"/>
     </radialGradient>
-    <clipPath id="canopy"><path d="M302 392 A210 150 0 0 1 722 392 Z"/></clipPath>
+    <radialGradient id="shine" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="22" stdDeviation="20" flood-color="#3a0006" flood-opacity=".55"/>
+    </filter>
   </defs>
 
-  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <rect width="1024" height="1024" fill="url(#red)"/>
+  <circle cx="512" cy="500" r="380" fill="url(#shine)"/>
 
-  <!-- Stars and snow -->
-  <g fill="#fff">
-    <circle cx="180" cy="190" r="7"/><circle cx="300" cy="130" r="5" opacity=".8"/><circle cx="820" cy="300" r="6"/>
-    <circle cx="880" cy="520" r="5" opacity=".8"/><circle cx="150" cy="470" r="6" opacity=".9"/><circle cx="240" cy="600" r="4"/>
-    <circle cx="790" cy="640" r="7" opacity=".9"/><circle cx="620" cy="140" r="4" opacity=".7"/><circle cx="420" cy="170" r="5"/>
-  </g>
-  <!-- Moon -->
-  <circle cx="800" cy="190" r="62" fill="#fff6d5"/>
-  <circle cx="782" cy="178" r="12" fill="#e8dfbf"/><circle cx="818" cy="214" r="9" fill="#e8dfbf"/>
-
-  <!-- Roof with the lit window -->
-  <circle cx="512" cy="880" r="260" fill="url(#glow)"/>
-  <path d="M60 1024 L512 760 L964 1024 Z" fill="#4a2f2a"/>
-  <path d="M40 1024 L512 742 L984 1024 L944 1024 L512 778 L80 1024 Z" fill="#fbfdff"/>
-  <path d="M432 870 L592 870 L592 960 L432 960 Z" fill="#ffc35a" stroke="#f3efe6" stroke-width="12" stroke-linejoin="round"/>
-  <path d="M512 870 V960 M432 915 H592" stroke="#f3efe6" stroke-width="7"/>
-
-  <!-- Parachute: striped canopy and strings -->
-  <g clip-path="url(#canopy)">
-    <rect x="300" y="240" width="425" height="160" fill="#fff"/>
-    <path d="M512 392 L270 200 L340 200 Z M512 392 L410 200 L475 200 Z M512 392 L550 200 L615 200 Z M512 392 L685 200 L760 200 Z" fill="#e63946"/>
-  </g>
-  <path d="M302 392 A210 150 0 0 1 722 392" fill="none" stroke="#b81d2a" stroke-width="6"/>
-  <g stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9">
-    <path d="M310 400 L430 528"/><path d="M714 400 L594 528"/><path d="M512 400 L512 520"/>
-  </g>
-
-  <!-- The gift -->
-  <g transform="rotate(-6 512 610)">
-    <rect x="422" y="520" width="180" height="170" rx="18" fill="#e63946"/>
-    <rect x="422" y="630" width="180" height="60" rx="0" fill="#000" opacity=".12"/>
-    <rect x="497" y="520" width="30" height="170" fill="#ffd166"/>
-    <rect x="422" y="590" width="180" height="30" fill="#ffd166"/>
-    <ellipse cx="478" cy="510" rx="36" ry="22" transform="rotate(-28 478 510)" fill="#ffd166"/>
-    <ellipse cx="546" cy="510" rx="36" ry="22" transform="rotate(28 546 510)" fill="#ffd166"/>
-    <circle cx="512" cy="518" r="15" fill="#f4b740"/>
-  </g>
+  <text x="512" y="535" text-anchor="middle" dominant-baseline="middle" font-size="560"
+        font-family="'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif"
+        filter="url(#shadow)">🎁</text>
 </svg>

@@ -162,12 +162,12 @@ canvas {
 .panel p { font-size: clamp(1rem, 2.1cqw, 1.3rem); line-height: 1.45; margin: .4rem 0 1rem; }
 .story strong { color: #c1121f; }
 
-.levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; }
+.levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: .7rem; }
 .level {
     display: flex;
     flex-direction: column;
     gap: .35rem;
-    padding: 1rem .8rem;
+    padding: .8rem .7rem;
     border: 3px solid transparent;
     border-radius: 1.1rem;
     background: #eef2ff;
@@ -180,9 +180,67 @@ canvas {
 .level:hover { transform: translateY(-3px); }
 .level:active { transform: translateY(.2rem); box-shadow: 0 .05rem 0 #c5cdf0; }
 .level.picked { border-color: var(--gold); background: #fff7dc; box-shadow: 0 .3rem 0 #f0d78a; }
-.lv-name { font: 700 1.45rem/1 "Fredoka", "Nunito", system-ui, sans-serif; }
-.lv-name { color: #c1121f; }
-.lv-desc { font-size: .95rem; line-height: 1.3; }
+.lv-name { font: 700 1.45rem/1 "Fredoka", "Nunito", system-ui, sans-serif; color: #c1121f; }
+.lv-stars { color: #f4a300; font-size: .95rem; letter-spacing: .1em; line-height: 1; }
+.lv-desc { font-size: .92rem; line-height: 1.3; flex: 1; }
+.lv-facts { font-size: .8rem; font-weight: 800; color: #6b6585; }
+.level.custom { background: #f1f8f1; box-shadow: 0 .3rem 0 #bfdcc0; }
+.level.custom .lv-name { color: #2d6a4f; }
+
+/* ---------- The fixed gift button (bottom right of the game) ---------- */
+
+.drop-btn {
+    position: absolute;
+    right: 2.2cqw;
+    bottom: 3cqw;
+    width: clamp(4.2rem, 11cqw, 8rem);
+    aspect-ratio: 1;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .92);
+    box-shadow: 0 .35rem 0 rgba(0, 0, 0, .3), 0 0 0 .35rem rgba(255, 209, 102, .0);
+    font-size: clamp(2.4rem, 6.5cqw, 4.6rem);
+    line-height: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    opacity: .55;
+    transform: scale(.88);
+    transition: opacity .2s, transform .2s;
+}
+.drop-btn span { display: inline-block; }
+.drop-btn.ready { opacity: 1; transform: none; box-shadow: 0 .35rem 0 rgba(0, 0, 0, .3), 0 0 0 .35rem rgba(255, 209, 102, .85); }
+.drop-btn.ready span { animation: wiggle 1.1s ease-in-out infinite; }
+.drop-btn:active { transform: translateY(.25rem) scale(.96); box-shadow: 0 .1rem 0 rgba(0, 0, 0, .3); }
+.drop-btn:focus-visible { outline: 3px solid #4dabf7; outline-offset: 3px; }
+@keyframes wiggle {
+    0%, 100% { transform: rotate(0) scale(1); }
+    15% { transform: rotate(-14deg) scale(1.08); }
+    30% { transform: rotate(12deg) scale(1.08); }
+    45% { transform: rotate(-8deg); }
+    60% { transform: rotate(4deg); }
+}
+
+/* ---------- Settings ---------- */
+
+.settings { text-align: left; width: min(94%, 40rem); }
+.settings h2 { text-align: center; }
+.settings .row { display: grid; grid-template-columns: 11rem 1fr 4.5rem; align-items: center; gap: .6rem; padding: .45rem 0; font-size: 1.05rem; }
+.settings .what { font-weight: 800; }
+.settings .slider { display: flex; align-items: center; gap: .4rem; }
+.settings input[type=range] { flex: 1; accent-color: var(--red); height: 1.6rem; }
+.settings .val { font-weight: 800; text-align: right; white-space: nowrap; }
+.settings .seg { grid-column: 2 / 4; display: flex; flex-wrap: wrap; gap: .35rem; }
+.settings .seg button {
+    font: 700 .95rem/1 "Nunito", system-ui, sans-serif; padding: .55rem .8rem; border-radius: 999px;
+    border: 2px solid #d6dcf5; background: #eef2ff; color: var(--ink); cursor: pointer;
+}
+.settings .seg button.on { background: var(--red); border-color: var(--red); color: #fff; }
+.settings .row.check { grid-template-columns: auto 1fr; font-size: 1rem; cursor: pointer; }
+.settings .row.check input { width: 1.4rem; height: 1.4rem; accent-color: var(--red); }
+.settings .actions { margin-top: .8rem; }
 
 .actions { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; }
 
@@ -192,16 +250,23 @@ canvas {
 .stars .off { color: #d9dbe6; }
 @keyframes starPop { from { transform: scale(0) rotate(-90deg); } }
 
+.points { display: flex; gap: .8rem; justify-content: center; align-items: baseline; flex-wrap: wrap; }
+.points .pts { font: 700 clamp(1.6rem, 4cqw, 2.4rem)/1 "Fredoka", "Nunito", system-ui, sans-serif; color: #c77d00; }
+.points .best { font-weight: 800; color: #6b6585; }
+.points .best.new { color: #fff; background: #2f9e44; padding: .25rem .7rem; border-radius: 999px; animation: pop .5s cubic-bezier(.3, 1.6, .5, 1); }
+
 .help ul { text-align: left; padding-left: 0; list-style: none; font-size: clamp(1rem, 2cqw, 1.2rem); line-height: 1.45; }
 .help li { margin: .5rem 0; }
 
-@media (max-width: 720px), (max-height: 520px) {
-    .levels { grid-template-columns: 1fr; gap: .5rem; }
-    .level { padding: .6rem; }
-    .lv-desc { font-size: .85rem; }
+@media (max-width: 720px), (max-height: 560px) {
+    .levels { grid-template-columns: repeat(2, 1fr); gap: .45rem; }
+    .level { padding: .5rem; gap: .2rem; }
+    .lv-name { font-size: 1.15rem; }
+    .lv-desc { display: none; }
     .panel p { margin: .2rem 0 .6rem; }
+    .settings .row { grid-template-columns: 8rem 1fr 4rem; padding: .25rem 0; font-size: .95rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .panel, .overlay, .stars span, .spinner { animation: none; }
+    .panel, .overlay, .stars span, .spinner, .drop-btn.ready span { animation: none; }
 }
